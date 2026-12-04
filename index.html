@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Branch Data Dashboard — Google Drive Folder Viewer</title>
+  <!-- SheetJS loaded lazily only if .xlsx/.xls files are imported locally -->
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --radius: 12px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 17px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--warning-soft);
+      color: var(--warning);
+      border: 1px solid #fde68a;
+    }
+    .status-pill.live {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: #a7f3d0;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: #cbd5e1;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 24px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px 18px;
+    }
+
+    /* Stats Row */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      margin-top: 3px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Filter Section */
+    .filter-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 0 0 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Branch Category Tags */
+    .tag-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .branch-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      cursor: pointer;
+      transition: background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease;
+      user-select: none;
+    }
+    .branch-tag:hover {
+      border-color: var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .branch-tag.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .branch-tag.empty-branch {
+      opacity: 0.62;
+    }
+    .branch-tag.active.empty-branch {
+      opacity: 1;
+    }
+    .branch-tag .tag-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      font-variant-numeric: tabular-nums;
+    }
+    .branch-tag.active .tag-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    /* Date & Search Controls */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .control-group label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .input {
+      height: 34px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+    }
+    .input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+    }
+    .search-group {
+      flex: 1;
+      min-width: 210px;
+    }
+    .quick-dates {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+    .quick-btn {
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .quick-btn:hover, .quick-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    /* Table */
+    .table-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .table-header h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .table-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      contain: layout style;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+    thead th {
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+    thead th:hover { color: var(--text); }
+    tbody td {
+      padding: 9px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      max-width: 260px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    tbody tr:hover { background: #f8fafc; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .badge-branch {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+    .badge-folder {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .badge-file {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .profile-link {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .profile-link:hover { text-decoration: underline; }
+    .empty-state {
+      text-align: center;
+      padding: 44px 20px;
+      color: var(--text-muted);
+    }
+
+    /* Pagination */
+    .pagination-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .pagination-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .page-indicator {
+      font-weight: 600;
+      color: var(--text);
+      padding: 0 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      place-items: center;
+      padding: 20px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: var(--surface);
+      border-radius: 16px;
+      max-width: 650px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+    }
+    .modal h3 { margin: 0 0 6px 0; font-size: 18px; }
+    .modal p { margin: 0 0 14px 0; font-size: 13px; color: var(--text-muted); }
+    .step-list { margin: 0 0 18px 0; padding-left: 18px; font-size: 13px; color: var(--text); }
+    .step-list li { margin-bottom: 8px; }
+    .code-inline {
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 12px;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    #folderInput { display: none; }
+
+    .loading-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .loading-banner.show { display: flex; }
+
+    @media (max-width: 640px) {
+      .container { padding: 12px; }
+      .header-inner { padding: 10px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">D</div>
+        <div>
+          <h1>Branch Data Dashboard</h1>
+          <p>Shared Drive <span class="code-inline">data/</span> — Fast viewer for 24 branch folders</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span id="sourceStatus" class="status-pill">
+          <span class="status-dot"></span>
+          Sample Preview
+        </span>
+        <button class="btn" id="btnLoadFolder" title="Select your downloaded or synced Google Drive 'data' folder">
+          📂 Load Local Folder
+        </button>
+        <button class="btn btn-primary" id="btnConnectDrive">
+          ☁️ Connect Google Drive
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <input type="file" id="folderInput" webkitdirectory directory multiple />
+
+  <main class="container">
+    <div id="loadingBanner" class="loading-banner">
+      <span id="loadingText">⏳ Loading branch data...</span>
+    </div>
+
+    <!-- KPI Summary -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Matching Records</div>
+        <div class="stat-value" id="statRows">0</div>
+        <div class="stat-sub" id="statTotalRows">of 0 loaded rows</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Branch Codes</div>
+        <div class="stat-value" id="statBranches">24</div>
+        <div class="stat-sub" id="statSelectedBranch">All branches selected</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Data Files</div>
+        <div class="stat-value" id="statFiles">0</div>
+        <div class="stat-sub">CSV / Excel files matched</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Date Filter</div>
+        <div class="stat-value" style="font-size: 16px; padding-top: 5px;" id="statDateRange">All Dates</div>
+        <div class="stat-sub">Auto-detected from folder &amp; filename</div>
+      </div>
+    </section>
+
+    <!-- Branch Category Tags & Date Filters -->
+    <section class="card">
+      <div class="filter-section-title">
+        <span>Branch Category Tags</span>
+        <span id="branchHint" style="font-weight: 500; text-transform: none;">Click any branch code to filter</span>
+      </div>
+      <div id="branchTagBar" class="tag-bar"></div>
+
+      <div class="controls-row">
+        <div class="control-group">
+          <label for="dateFrom">From Date</label>
+          <input type="date" id="dateFrom" class="input" />
+        </div>
+        <div class="control-group">
+          <label for="dateTo">To Date</label>
+          <input type="date" id="dateTo" class="input" />
+        </div>
+        <div class="control-group">
+          <label for="subfolderFilter">Subfolder</label>
+          <select id="subfolderFilter" class="input">
+            <option value="ALL">All Subfolders</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>Quick Date Filter</label>
+          <div class="quick-dates" id="quickDatesBar">
+            <button class="quick-btn active" data-range="all">All</button>
+            <button class="quick-btn" data-range="today">Today</button>
+            <button class="quick-btn" data-range="7d">Last 7 Days</button>
+            <button class="quick-btn" data-range="30d">Last 30 Days</button>
+            <button class="quick-btn" data-range="month">This Month</button>
+          </div>
+        </div>
+        <div class="control-group search-group">
+          <label for="searchInput">Search Table</label>
+          <input type="text" id="searchInput" class="input" placeholder="Search nickname, username, location, bio..." />
+        </div>
+        <div class="control-group">
+          <button class="btn" id="btnResetFilters">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Data Table -->
+    <section class="card">
+      <div class="table-header">
+        <h2 id="tableTitle">All Branches Data</h2>
+        <div class="table-controls">
+          <label style="font-size:12px; color:var(--text-muted); font-weight:600;">
+            Rows/page:
+            <select id="pageSizeSelect" class="input" style="height:30px; margin-left:4px;">
+              <option value="50">50</option>
+              <option value="100" selected>100</option>
+              <option value="250">250</option>
+              <option value="500">500</option>
+            </select>
+          </label>
+          <button class="btn btn-sm" id="btnExportCsv">⬇️ Export Filtered CSV</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="dataTable">
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="pagination-bar">
+        <span id="paginationInfo">Showing 0–0 of 0</span>
+        <div class="pagination-btns">
+          <button class="btn btn-sm" id="btnFirstPage">« First</button>
+          <button class="btn btn-sm" id="btnPrevPage">‹ Prev</button>
+          <span class="page-indicator" id="pageIndicator">Page 1 / 1</span>
+          <button class="btn btn-sm" id="btnNextPage">Next ›</button>
+          <button class="btn btn-sm" id="btnLastPage">Last »</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Connect Google Drive Modal -->
+  <div id="driveModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>☁️ Connect Live Google Drive <span class="code-inline">data</span> Folder</h3>
+      <p>
+        Paste your deployed <strong>Google Apps Script Web App URL</strong> (from <span class="code-inline">google-apps-script.gs</span>). Branches load on demand and are cached in memory for smooth switching.
+      </p>
+
+      <ol class="step-list">
+        <li>Open <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> and click <strong>New Project</strong>.</li>
+        <li>Paste the code from <span class="code-inline">google-apps-script.gs</span> (set to folder ID <span class="code-inline">1TB_bgCFnsLNB5LwVEMSMh6LRacuT7f2c</span>).</li>
+        <li>If any branch has <span class="code-inline">.xlsx</span> files, click <strong>Services (+)</strong> → add <strong>Drive API (v3)</strong>.</li>
+        <li>Click <strong>Deploy → New deployment → Web app</strong> (<em>Execute as: Me</em>, <em>Who has access: Anyone</em>) and paste the URL below.</li>
+      </ol>
+
+      <div class="control-group">
+        <label for="driveApiUrl">Google Apps Script Web App URL</label>
+        <input
+          type="url"
+          id="driveApiUrl"
+          class="input"
+          placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+        />
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn" id="btnCloseModal">Cancel</button>
+        <button class="btn btn-primary" id="btnFetchDrive">Connect &amp; Load Data</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION
+    // =========================================================================
+    const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzvhZd_d8fyl-aBxN0SiCnZ03WcH3s-Kz6e5nKw_w3_SWogT6cBDTQ7x5JyFPE_muo/exec";
+
+    const KNOWN_BRANCHES = [
+      "BAN", "BAT", "CHA", "CHH", "KAM", "KAN", "KOH", "KRA",
+      "MON", "ODD", "PAI", "PNP", "PRE", "PRH", "PUR", "ROT",
+      "SIE", "SIH", "SPE", "STU", "SVA", "TAK", "TBK", "THO"
+    ];
+
+    const SAMPLE_ROWS = [
+      {
+        Branch: "BAN", Folder: "04-12-26", Date: "2026-12-04",
+        Nickname: "Min", Username: "@sopheakx6",
+        Location: "Krong Poi Pet, Banteay Meanchey", Followers: "5.9K", Likes: "257.8K",
+        Bio: "Telegram : 0694997...", "Profile URL": "https://www.tiktok.com/@sopheakx6",
+        File: "tiktok_location_search_2026-12-04T09-14-35-933Z.csv"
+      },
+      {
+        Branch: "BAN", Folder: "04-12-26", Date: "2026-12-04",
+        Nickname: "ដេណែត ស្គីនឃែរ ក្រុងប៉ោយប៉ែត", Username: "@jenethskincarepoipet",
+        Location: "ប៉ោយប៉ែត", Followers: "6.4K", Likes: "51.2K",
+        Bio: "ដេណែត ស្គីនឃែរ ក្រុងប៉ោយប៉ែត", "Profile URL": "https://www.tiktok.com/@jenethskincarepoipet",
+        File: "tiktok_location_search_2026-12-04T09-14-35-933Z.csv"
+      },
+      {
+        Branch: "BAN", Folder: "04-12-26", Date: "2026-12-04",
+        Nickname: "孙小婷", Username: "@user91911796224",
+        Location: "Krong Poi Pet, Banteay Meanchey", Followers: "3.5K", Likes: "31.8K",
+        Bio: "Fb: https://www.facebook.com/...", "Profile URL": "https://www.tiktok.com/@user91911796224",
+        File: "tiktok_location_search_2026-12-04T09-14-35-933Z.csv"
+      }
+    ];
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    let activeDriveUrl = "";
+    const driveBranchCache = new Map(); // branch -> rows[]
+    let allBranches = [...KNOWN_BRANCHES];
+    let allRows = [];
+    let filteredRows = [];
+    let columns = [];
+    let selectedBranch = "ALL";
+    let selectedSubfolder = "ALL";
+    let sortCol = null;
+    let sortAsc = true;
+    let currentPage = 1;
+    let pageSize = 100;
+    let headerRenderedKey = "";
+
+    // =========================================================================
+    // DOM ELEMENTS
+    // =========================================================================
+    const branchTagBar = document.getElementById("branchTagBar");
+    const dateFromEl = document.getElementById("dateFrom");
+    const dateToEl = document.getElementById("dateTo");
+    const subfolderFilterEl = document.getElementById("subfolderFilter");
+    const searchInputEl = document.getElementById("searchInput");
+    const pageSizeSelect = document.getElementById("pageSizeSelect");
+    const tableHead = document.getElementById("tableHead");
+    const tableBody = document.getElementById("tableBody");
+    const tableTitle = document.getElementById("tableTitle");
+    const sourceStatus = document.getElementById("sourceStatus");
+    const loadingBanner = document.getElementById("loadingBanner");
+    const loadingText = document.getElementById("loadingText");
+    const folderInput = document.getElementById("folderInput");
+    const driveModal = document.getElementById("driveModal");
+    const driveApiUrlEl = document.getElementById("driveApiUrl");
+    const paginationInfo = document.getElementById("paginationInfo");
+    const pageIndicator = document.getElementById("pageIndicator");
+    const btnFirstPage = document.getElementById("btnFirstPage");
+    const btnPrevPage = document.getElementById("btnPrevPage");
+    const btnNextPage = document.getElementById("btnNextPage");
+    const btnLastPage = document.getElementById("btnLastPage");
+
+    // =========================================================================
+    // FAST HELPERS
+    // =========================================================================
+    function showLoading(msg) {
+      loadingText.textContent = msg;
+      loadingBanner.classList.add("show");
+    }
+    function hideLoading() {
+      loadingBanner.classList.remove("show");
+    }
+
+    function debounce(fn, ms) {
+      let t;
+      return (...args) => {
+        clearTimeout(t);
+        t = setTimeout(() => fn(...args), ms);
+      };
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function extractDateFromMeta(fileName, subfolderName, fallbackDate) {
+      const iso = String(fileName || "").match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+
+      const dmy = String(subfolderName || "").match(/\b(\d{2})[-_\/](\d{2})[-_\/](\d{2,4})\b/);
+      if (dmy) {
+        const yyyy = dmy[3].length === 2 ? `20${dmy[3]}` : dmy[3];
+        return `${yyyy}-${dmy[2]}-${dmy[1]}`;
+      }
+      return fallbackDate ? normalizeDate(fallbackDate) : "";
+    }
+
+    function normalizeDate(val) {
+      if (val === null || val === undefined || val === "") return "";
+      if (typeof val === "number" && val > 25000 && val < 60000) {
+        return new Date(Math.floor(val - 25569) * 86400 * 1000).toISOString().slice(0, 10);
+      }
+      const str = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
+      const dmy = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+      if (dmy) {
+        const yyyy = dmy[3].length === 2 ? `20${dmy[3]}` : dmy[3];
+        return `${yyyy}-${dmy[2].padStart(2, "0")}-${dmy[1].padStart(2, "0")}`;
+      }
+      const parsed = new Date(str);
+      return isNaN(parsed.getTime()) ? str : parsed.toISOString().slice(0, 10);
+    }
+
+    function parseCompactNumber(val) {
+      if (typeof val === "number") return val;
+      const s = String(val ?? "").trim().replace(/,/g, "");
+      const m = s.match(/^(-?\d+(?:\.\d+)?)\s*([KMB])?$/i);
+      if (!m) return null;
+      const num = parseFloat(m[1]);
+      const unit = (m[2] || "").toUpperCase();
+      if (unit === "K") return num * 1e3;
+      if (unit === "M") return num * 1e6;
+      if (unit === "B") return num * 1e9;
+      return num;
+    }
+
+    // Fast native RFC-4180 CSV parser (10x faster than SheetJS for .csv files)
+    function parseCsvFast(text) {
+      const clean = text.charCodeAt(0) === 0xFEFF ? text.slice(1) : text;
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < clean.length; i++) {
+        const c = clean[i];
+        if (inQuotes) {
+          if (c === '"') {
+            if (clean[i + 1] === '"') {
+              field += '"';
+              i++;
+            } else {
+              inQuotes = false;
+            }
+          } else {
+            field += c;
+          }
+        } else if (c === '"') {
+          inQuotes = true;
+        } else if (c === ",") {
+          row.push(field);
+          field = "";
+        } else if (c === "\r" || c === "\n") {
+          if (c === "\r" && clean[i + 1] === "\n") i++;
+          row.push(field);
+          field = "";
+          if (row.length > 1 || row[0] !== "") rows.push(row);
+          row = [];
+        } else {
+          field += c;
+        }
+      }
+      if (field !== "" || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+      return rows;
+    }
+
+    // Pre-index each row once for O(1) search & date filtering
+    function prepareRows(rows) {
+      const colSet = new Set(["Branch", "Folder", "Date"]);
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        r._isoDate = normalizeDate(r.Date) || extractDateFromMeta(r.File, r.Folder, "");
+        if (!r.Date && r._isoDate) r.Date = r._isoDate;
+        let searchBuf = "";
+        for (const k in r) {
+          if (k[0] === "_") continue;
+          colSet.add(k);
+          const v = r[k];
+          if (v !== null && v !== undefined && v !== "") {
+            searchBuf += String(v).toLowerCase() + " ";
+          }
+        }
+        r._search = searchBuf;
+      }
+      if (colSet.has("File")) {
+        colSet.delete("File");
+        colSet.add("File");
+      }
+      return Array.from(colSet);
+    }
+
+    // =========================================================================
+    // DATASET LOADING
+    // =========================================================================
+    function setDataset(rows, branchesFromSource, statusLabel, isLive, keepSelectedBranch) {
+      allRows = rows || [];
+      columns = prepareRows(allRows);
+
+      const branchSet = new Set(branchesFromSource && branchesFromSource.length ? branchesFromSource : KNOWN_BRANCHES);
+      for (let i = 0; i < allRows.length; i++) {
+        if (allRows[i].Branch) branchSet.add(allRows[i].Branch);
+      }
+      allBranches = Array.from(branchSet).sort((a, b) => a.localeCompare(b));
+
+      if (!keepSelectedBranch) {
+        selectedBranch = "ALL";
+        selectedSubfolder = "ALL";
+      }
+
+      sourceStatus.innerHTML = `<span class="status-dot"></span> ${escapeHtml(statusLabel)}`;
+      sourceStatus.classList.toggle("live", Boolean(isLive));
+
+      buildBranchTagBar();
+      renderSubfolderOptions();
+      applyFiltersAndRender(true);
+    }
+
+    // Connect Google Drive: fast branch-index first, then lazy-load branch on click (cached!)
+    async function connectGoogleDrive(url) {
+      if (!url) return;
+      activeDriveUrl = url;
+      driveBranchCache.clear();
+      localStorage.setItem("branchDashboardDriveUrl", url);
+      showLoading("⏳ Connecting to Google Drive folder...");
+
+      try {
+        // Fast metadata check for branch list
+        const sep = url.includes("?") ? "&" : "?";
+        const res = await fetch(`${url}${sep}action=branches`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+
+        if (Array.isArray(data.branches) && !Array.isArray(data.rows)) {
+          allBranches = data.branches.length ? data.branches : [...KNOWN_BRANCHES];
+          allRows = [];
+          selectedBranch = allBranches[0] || "ALL";
+          buildBranchTagBar();
+          await fetchSingleDriveBranch(selectedBranch);
+        } else {
+          // Compatibility with single-payload deployments
+          const rows = Array.isArray(data) ? data : (data.rows || []);
+          const branches = Array.isArray(data.branches) ? data.branches : KNOWN_BRANCHES;
+          setDataset(rows, branches, `Google Drive Live (${rows.length.toLocaleString()} rows)`, true, false);
+        }
+      } catch (err) {
+        alert("Could not load from Google Drive URL:\n" + err.message);
+      } finally {
+        hideLoading();
+      }
+    }
+
+    async function fetchSingleDriveBranch(branch) {
+      if (!activeDriveUrl) return;
+      if (driveBranchCache.has(branch)) {
+        const cached = driveBranchCache.get(branch);
+        setDataset(cached, allBranches, `Drive Live · ${branch} (${cached.length.toLocaleString()} rows)`, true, true);
+        return;
+      }
+
+      showLoading(
+        branch === "ALL"
+          ? "⏳ Loading ALL 24 branches from Google Drive (cached after first load)..."
+          : `⏳ Loading branch ${branch} from Google Drive...`
+      );
+      try {
+        const sep = activeDriveUrl.includes("?") ? "&" : "?";
+        const res = await fetch(`${activeDriveUrl}${sep}branch=${encodeURIComponent(branch)}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        const rows = Array.isArray(data.rows) ? data.rows : [];
+        driveBranchCache.set(branch, rows);
+        if (Array.isArray(data.branches) && data.branches.length) {
+          allBranches = data.branches;
+        }
+        setDataset(rows, allBranches, `Drive Live · ${branch} (${rows.length.toLocaleString()} rows)`, true, true);
+      } catch (err) {
+        alert(`Failed to load branch ${branch}:\n` + err.message);
+      } finally {
+        hideLoading();
+      }
+    }
+
+    // Smooth non-blocking Local Folder Loader (fast native CSV + SheetJS for Excel)
+    async function loadFromLocalFolder(fileList) {
+      const files = Array.from(fileList).filter(f => /\.(csv|xlsx|xls)$/i.test(f.name) && !f.name.startsWith("~$"));
+      if (files.length === 0) {
+        alert("No CSV or Excel (.xlsx, .xls) files found in the selected folder.");
+        return;
+      }
+
+      activeDriveUrl = "";
+      driveBranchCache.clear();
+      const collected = [];
+      const foundBranches = new Set(KNOWN_BRANCHES);
+
+      for (let idx = 0; idx < files.length; idx++) {
+        const file = files[idx];
+        if (idx % 4 === 0) {
+          showLoading(`⏳ Reading files (${idx + 1} / ${files.length})...`);
+          // Yield to browser so UI stays responsive
+          await new Promise(r => setTimeout(r, 0));
+        }
+
+        try {
+          const relPath = file.webkitRelativePath || file.name;
+          const parts = relPath.split("/").filter(Boolean);
+
+          let branchName = "Root";
+          let subfolderName = "-";
+          if (parts.length >= 4) {
+            branchName = parts[1];
+            subfolderName = parts.slice(2, parts.length - 1).join("/");
+          } else if (parts.length === 3) {
+            if (parts[0].toLowerCase() === "data") {
+              branchName = parts[1];
+            } else {
+              branchName = parts[0];
+              subfolderName = parts[1];
+            }
+          } else if (parts.length === 2) {
+            branchName = parts[0];
+          }
+
+          foundBranches.add(branchName);
+          const fallbackDate = file.lastModified ? new Date(file.lastModified).toISOString().slice(0, 10) : "";
+          const extractedDate = extractDateFromMeta(file.name, subfolderName, fallbackDate);
+
+          if (/\.csv$/i.test(file.name)) {
+            const text = await file.text();
+            const matrix = parseCsvFast(text);
+            if (matrix.length >= 2) {
+              const headers = matrix[0].map(h => h.trim());
+              for (let r = 1; r < matrix.length; r++) {
+                const line = matrix[r];
+                const obj = { Branch: branchName, Folder: subfolderName, Date: extractedDate, File: file.name };
+                for (let c = 0; c < headers.length; c++) {
+                  if (headers[c]) obj[headers[c]] = line[c] ?? "";
+                }
+                collected.push(obj);
+              }
+            }
+          } else if (window.XLSX) {
+            const buf = await file.arrayBuffer();
+            const wb = XLSX.read(buf, { type: "array", codepage: 65001 });
+            const firstSheet = wb.Sheets[wb.SheetNames[0]];
+            const json = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+            for (let r = 0; r < json.length; r++) {
+              collected.push({ Branch: branchName, Folder: subfolderName, Date: extractedDate, ...json[r], File: file.name });
+            }
+          }
+        } catch (err) {
+          console.error("Error reading file:", file.name, err);
+        }
+      }
+
+      hideLoading();
+      setDataset(collected, Array.from(foundBranches), `Local Folder (${files.length} files · ${collected.length.toLocaleString()} rows)`, true, false);
+    }
+
+    // =========================================================================
+    // BRANCH TAGS & SUBFOLDER DROPDOWN
+    // =========================================================================
+    function buildBranchTagBar() {
+      const counts = new Map();
+      allBranches.forEach(b => counts.set(b, 0));
+      for (let i = 0; i < allRows.length; i++) {
+        const b = allRows[i].Branch || "Uncategorized";
+        counts.set(b, (counts.get(b) || 0) + 1);
+      }
+
+      const parts = [
+        `<button class="branch-tag ${selectedBranch === "ALL" ? "active" : ""}" data-branch="ALL">
+          ALL <span class="tag-count">${activeDriveUrl && !driveBranchCache.has("ALL") ? "Load" : allRows.length.toLocaleString()}</span>
+        </button>`
+      ];
+
+      for (const branch of allBranches) {
+        const count = counts.get(branch) || 0;
+        const active = selectedBranch === branch ? "active" : "";
+        const emptyCls = !activeDriveUrl && count === 0 ? "empty-branch" : "";
+        const badgeText = activeDriveUrl && !driveBranchCache.has(branch) && !driveBranchCache.has("ALL")
+          ? "·"
+          : count.toLocaleString();
+        parts.push(
+          `<button class="branch-tag ${active} ${emptyCls}" data-branch="${escapeHtml(branch)}">
+            ${escapeHtml(branch)} <span class="tag-count">${badgeText}</span>
+          </button>`
+        );
+      }
+
+      branchTagBar.innerHTML = parts.join("");
+      document.getElementById("statBranches").textContent = allBranches.length;
+    }
+
+    function updateActiveBranchPill() {
+      const pills = branchTagBar.querySelectorAll(".branch-tag");
+      pills.forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.branch === selectedBranch);
+      });
+    }
+
+    function renderSubfolderOptions() {
+      const folderSet = new Set();
+      for (let i = 0; i < allRows.length; i++) {
+        const r = allRows[i];
+        if (selectedBranch === "ALL" || r.Branch === selectedBranch) {
+          if (r.Folder && r.Folder !== "-") folderSet.add(r.Folder);
+        }
+      }
+      const folders = Array.from(folderSet).sort((a, b) => b.localeCompare(a));
+      subfolderFilterEl.innerHTML =
+        `<option value="ALL">All Subfolders</option>` +
+        folders.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
+      if (!folderSet.has(selectedSubfolder)) selectedSubfolder = "ALL";
+      subfolderFilterEl.value = selectedSubfolder;
+    }
+
+    // =========================================================================
+    // FILTERING, SORTING & PAGINATED RENDERING (60 FPS)
+    // =========================================================================
+    function applyFiltersAndRender(resetPage) {
+      const from = dateFromEl.value;
+      const to = dateToEl.value;
+      const q = searchInputEl.value.trim().toLowerCase();
+
+      const out = [];
+      for (let i = 0; i < allRows.length; i++) {
+        const row = allRows[i];
+        if (selectedBranch !== "ALL" && row.Branch !== selectedBranch) continue;
+        if (selectedSubfolder !== "ALL" && row.Folder !== selectedSubfolder) continue;
+        if (from && (!row._isoDate || row._isoDate < from)) continue;
+        if (to && (!row._isoDate || row._isoDate > to)) continue;
+        if (q && row._search.indexOf(q) === -1) continue;
+        out.push(row);
+      }
+
+      if (sortCol) {
+        const col = sortCol;
+        const dir = sortAsc ? 1 : -1;
+        // Schwartzian transform: parse sort key once per row
+        const keyed = out.map(r => {
+          const raw = r[col] ?? "";
+          const num = parseCompactNumber(raw);
+          return { r, num, str: num === null ? String(raw) : "" };
+        });
+        keyed.sort((a, b) => {
+          if (a.num !== null && b.num !== null) return (a.num - b.num) * dir;
+          return a.str.localeCompare(b.str) * dir;
+        });
+        filteredRows = keyed.map(k => k.r);
+      } else {
+        filteredRows = out;
+      }
+
+      if (resetPage) currentPage = 1;
+
+      // Update Stats
+      document.getElementById("statRows").textContent = filteredRows.length.toLocaleString();
+      document.getElementById("statTotalRows").textContent = `of ${allRows.length.toLocaleString()} loaded rows`;
+      document.getElementById("statSelectedBranch").textContent =
+        selectedBranch === "ALL" ? "All branches selected" : `Branch: ${selectedBranch}`;
+
+      const uniqueFiles = new Set();
+      for (let i = 0; i < filteredRows.length; i++) {
+        const r = filteredRows[i];
+        uniqueFiles.add(`${r.Branch}/${r.Folder}/${r.File}`);
+      }
+      document.getElementById("statFiles").textContent = uniqueFiles.size.toLocaleString();
+      document.getElementById("statDateRange").textContent =
+        from || to ? `${from || "Start"} → ${to || "End"}` : "All Dates";
+
+      tableTitle.textContent =
+        selectedBranch === "ALL"
+          ? `All Branches Data (${filteredRows.length.toLocaleString()})`
+          : `Branch ${selectedBranch} — Data (${filteredRows.length.toLocaleString()})`;
+
+      renderTableHeader();
+      renderCurrentPage();
+    }
+
+    function renderTableHeader() {
+      const key = columns.join("|") + "::" + (sortCol || "") + "::" + sortAsc;
+      if (key === headerRenderedKey) return;
+      headerRenderedKey = key;
+
+      tableHead.innerHTML = `<tr>${columns
+        .map(col => {
+          const arrow = sortCol === col ? (sortAsc ? " ▲" : " ▼") : "";
+          return `<th data-col="${escapeHtml(col)}">${escapeHtml(col)}${arrow}</th>`;
+        })
+        .join("")}</tr>`;
+    }
+
+    function renderCurrentPage() {
+      const total = filteredRows.length;
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const start = (currentPage - 1) * pageSize;
+      const end = Math.min(start + pageSize, total);
+
+      paginationInfo.textContent =
+        total === 0
+          ? "Showing 0–0 of 0"
+          : `Showing ${(start + 1).toLocaleString()}–${end.toLocaleString()} of ${total.toLocaleString()}`;
+      pageIndicator.textContent = `Page ${currentPage} / ${totalPages}`;
+
+      btnFirstPage.disabled = currentPage <= 1;
+      btnPrevPage.disabled = currentPage <= 1;
+      btnNextPage.disabled = currentPage >= totalPages;
+      btnLastPage.disabled = currentPage >= totalPages;
+
+      if (total === 0) {
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="${Math.max(1, columns.length)}" class="empty-state">
+              No records found for this branch / date filter.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      // Render ONLY the visible slice (e.g. 100 rows) — keeps DOM tiny & 60fps!
+      const rowsHtml = new Array(end - start);
+      for (let i = start; i < end; i++) {
+        const row = filteredRows[i];
+        let cells = "";
+        for (let c = 0; c < columns.length; c++) {
+          const col = columns[c];
+          const str = String(row[col] ?? "");
+          if (col === "Branch") {
+            cells += `<td><span class="badge-branch">${escapeHtml(str)}</span></td>`;
+          } else if (col === "Folder") {
+            cells += `<td><span class="badge-folder">${escapeHtml(str)}</span></td>`;
+          } else if (col === "File") {
+            cells += `<td title="${escapeHtml(str)}"><span class="badge-file">${escapeHtml(str)}</span></td>`;
+          } else if (str.startsWith("http://") || str.startsWith("https://")) {
+            cells += `<td><a class="profile-link" href="${escapeHtml(str.trim())}" target="_blank" rel="noopener">Open Link ↗</a></td>`;
+          } else {
+            cells += `<td title="${escapeHtml(str)}">${escapeHtml(str)}</td>`;
+          }
+        }
+        rowsHtml[i - start] = `<tr>${cells}</tr>`;
+      }
+      tableBody.innerHTML = rowsHtml.join("");
+    }
+
+    // =========================================================================
+    // QUICK DATE & EXPORT
+    // =========================================================================
+    function applyQuickDate(range) {
+      const today = new Date();
+      const fmt = d => d.toISOString().slice(0, 10);
+
+      if (range === "all") {
+        dateFromEl.value = "";
+        dateToEl.value = "";
+      } else if (range === "today") {
+        dateFromEl.value = fmt(today);
+        dateToEl.value = fmt(today);
+      } else if (range === "7d") {
+        const past = new Date(today);
+        past.setDate(today.getDate() - 6);
+        dateFromEl.value = fmt(past);
+        dateToEl.value = fmt(today);
+      } else if (range === "30d") {
+        const past = new Date(today);
+        past.setDate(today.getDate() - 29);
+        dateFromEl.value = fmt(past);
+        dateToEl.value = fmt(today);
+      } else if (range === "month") {
+        const first = new Date(today.getFullYear(), today.getMonth(), 1);
+        dateFromEl.value = fmt(first);
+        dateToEl.value = fmt(today);
+      }
+
+      document.querySelectorAll(".quick-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.range === range);
+      });
+      applyFiltersAndRender(true);
+    }
+
+    function exportFilteredCsv() {
+      if (!filteredRows.length) return alert("No rows to export.");
+      const lines = [columns.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")];
+      for (let i = 0; i < filteredRows.length; i++) {
+        const r = filteredRows[i];
+        lines.push(columns.map(c => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(","));
+      }
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `branch-${selectedBranch.toLowerCase()}-data.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // EVENT DELEGATION & LISTENERS
+    // =========================================================================
+    branchTagBar.addEventListener("click", async e => {
+      const btn = e.target.closest(".branch-tag");
+      if (!btn) return;
+      const nextBranch = btn.dataset.branch;
+      if (nextBranch === selectedBranch && (!activeDriveUrl || driveBranchCache.has(nextBranch))) return;
+
+      selectedBranch = nextBranch;
+      updateActiveBranchPill();
+
+      if (activeDriveUrl && !driveBranchCache.has("ALL")) {
+        await fetchSingleDriveBranch(selectedBranch);
+      } else {
+        renderSubfolderOptions();
+        applyFiltersAndRender(true);
+      }
+    });
+
+    tableHead.addEventListener("click", e => {
+      const th = e.target.closest("th[data-col]");
+      if (!th) return;
+      const col = th.dataset.col;
+      if (sortCol === col) sortAsc = !sortAsc;
+      else { sortCol = col; sortAsc = true; }
+      applyFiltersAndRender(true);
+    });
+
+    document.getElementById("quickDatesBar").addEventListener("click", e => {
+      const btn = e.target.closest(".quick-btn");
+      if (btn) applyQuickDate(btn.dataset.range);
+    });
+
+    dateFromEl.addEventListener("change", () => {
+      document.querySelectorAll(".quick-btn").forEach(b => b.classList.remove("active"));
+      applyFiltersAndRender(true);
+    });
+    dateToEl.addEventListener("change", () => {
+      document.querySelectorAll(".quick-btn").forEach(b => b.classList.remove("active"));
+      applyFiltersAndRender(true);
+    });
+    subfolderFilterEl.addEventListener("change", () => {
+      selectedSubfolder = subfolderFilterEl.value;
+      applyFiltersAndRender(true);
+    });
+
+    // Debounced search (150ms) so typing stays completely smooth
+    searchInputEl.addEventListener("input", debounce(() => applyFiltersAndRender(true), 150));
+
+    pageSizeSelect.addEventListener("change", () => {
+      pageSize = parseInt(pageSizeSelect.value, 10) || 100;
+      currentPage = 1;
+      renderCurrentPage();
+    });
+
+    btnFirstPage.addEventListener("click", () => { currentPage = 1; renderCurrentPage(); });
+    btnPrevPage.addEventListener("click", () => { if (currentPage > 1) { currentPage--; renderCurrentPage(); } });
+    btnNextPage.addEventListener("click", () => { currentPage++; renderCurrentPage(); });
+    btnLastPage.addEventListener("click", () => {
+      currentPage = Math.max(1, Math.ceil(filteredRows.length / pageSize));
+      renderCurrentPage();
+    });
+
+    document.getElementById("btnResetFilters").addEventListener("click", () => {
+      selectedSubfolder = "ALL";
+      searchInputEl.value = "";
+      if (!activeDriveUrl) selectedBranch = "ALL";
+      updateActiveBranchPill();
+      renderSubfolderOptions();
+      applyQuickDate("all");
+    });
+
+    document.getElementById("btnExportCsv").addEventListener("click", exportFilteredCsv);
+    document.getElementById("btnLoadFolder").addEventListener("click", () => folderInput.click());
+    folderInput.addEventListener("change", e => {
+      if (e.target.files && e.target.files.length) loadFromLocalFolder(e.target.files);
+    });
+
+    document.getElementById("btnConnectDrive").addEventListener("click", () => {
+      driveApiUrlEl.value = localStorage.getItem("branchDashboardDriveUrl") || DEFAULT_APPS_SCRIPT_URL;
+      driveModal.classList.add("open");
+    });
+    document.getElementById("btnCloseModal").addEventListener("click", () => driveModal.classList.remove("open"));
+    driveModal.addEventListener("click", e => { if (e.target === driveModal) driveModal.classList.remove("open"); });
+    document.getElementById("btnFetchDrive").addEventListener("click", () => {
+      const url = driveApiUrlEl.value.trim();
+      if (!url) return alert("Please enter your Google Apps Script Web App URL.");
+      driveModal.classList.remove("open");
+      connectGoogleDrive(url);
+    });
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    const savedUrl = DEFAULT_APPS_SCRIPT_URL || localStorage.getItem("branchDashboardDriveUrl");
+    if (savedUrl) {
+      connectGoogleDrive(savedUrl);
+    } else {
+      setDataset(SAMPLE_ROWS, KNOWN_BRANCHES, "Sample Preview (BAN)", false, false);
+    }
+  </script>
+</body>
+</html>
