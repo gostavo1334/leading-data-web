@@ -55,11 +55,7 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; }
     .brand-icon {
       width: 38px;
       height: 38px;
@@ -71,17 +67,8 @@
       font-weight: 700;
       font-size: 17px;
     }
-    .brand h1 {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-    .brand p {
-      margin: 0;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { margin: 0; font-size: 12px; color: var(--text-muted); }
 
     .header-actions {
       display: flex;
@@ -107,12 +94,7 @@
       color: var(--success);
       border-color: #a7f3d0;
     }
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: currentColor;
-    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 
     /* Buttons */
     .btn {
@@ -129,27 +111,11 @@
       cursor: pointer;
       transition: background-color 0.12s ease, border-color 0.12s ease;
     }
-    .btn:hover:not(:disabled) {
-      background: var(--surface-subtle);
-      border-color: #cbd5e1;
-    }
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .btn-primary:hover:not(:disabled) {
-      background: var(--primary-hover);
-      border-color: var(--primary-hover);
-    }
-    .btn-sm {
-      padding: 5px 10px;
-      font-size: 12px;
-    }
+    .btn:hover:not(:disabled) { background: var(--surface-subtle); border-color: #cbd5e1; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
 
     /* Main Container */
     .container {
@@ -161,7 +127,6 @@
       gap: 16px;
     }
 
-    /* Cards */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -197,11 +162,7 @@
       color: var(--text);
       font-variant-numeric: tabular-nums;
     }
-    .stat-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
+    .stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
 
     /* Filter Section */
     .filter-section-title {
@@ -219,12 +180,7 @@
     }
 
     /* Branch Category Tags */
-    .tag-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
+    .tag-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
     .branch-tag {
       display: inline-flex;
       align-items: center;
@@ -241,22 +197,10 @@
       transition: background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease;
       user-select: none;
     }
-    .branch-tag:hover {
-      border-color: var(--primary-border);
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
-    .branch-tag.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-    .branch-tag.empty-branch {
-      opacity: 0.62;
-    }
-    .branch-tag.active.empty-branch {
-      opacity: 1;
-    }
+    .branch-tag:hover { border-color: var(--primary-border); background: var(--primary-soft); color: var(--primary); }
+    .branch-tag.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .branch-tag.empty-branch { opacity: 0.62; }
+    .branch-tag.active.empty-branch { opacity: 1; }
     .branch-tag .tag-count {
       font-size: 11px;
       font-weight: 700;
@@ -265,10 +209,7 @@
       background: rgba(15, 23, 42, 0.08);
       font-variant-numeric: tabular-nums;
     }
-    .branch-tag.active .tag-count {
-      background: rgba(255, 255, 255, 0.22);
-      color: #fff;
-    }
+    .branch-tag.active .tag-count { background: rgba(255, 255, 255, 0.22); color: #fff; }
 
     /* Date & Search Controls */
     .controls-row {
@@ -279,16 +220,8 @@
       padding-top: 12px;
       border-top: 1px solid var(--border);
     }
-    .control-group {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .control-group label {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
+    .control-group { display: flex; flex-direction: column; gap: 4px; }
+    .control-group label { font-size: 11px; font-weight: 600; color: var(--text-muted); }
     .input {
       height: 34px;
       padding: 0 10px;
@@ -299,20 +232,9 @@
       background: var(--surface);
       outline: none;
     }
-    .input:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
-    }
-    .search-group {
-      flex: 1;
-      min-width: 210px;
-    }
-    .quick-dates {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      align-items: center;
-    }
+    .input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14); }
+    .search-group { flex: 1; min-width: 210px; }
+    .quick-dates { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
     .quick-btn {
       padding: 6px 9px;
       font-size: 12px;
@@ -338,29 +260,15 @@
       gap: 10px;
       margin-bottom: 10px;
     }
-    .table-header h2 {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 700;
-    }
-    .table-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
+    .table-header h2 { margin: 0; font-size: 15px; font-weight: 700; }
+    .table-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border);
       border-radius: 10px;
       contain: layout style;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      text-align: left;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
     thead th {
       background: var(--surface-subtle);
       color: var(--text-muted);
@@ -405,21 +313,10 @@
       background: #f1f5f9;
       color: #475569;
     }
-    .badge-file {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-    .profile-link {
-      color: var(--primary);
-      text-decoration: none;
-      font-weight: 600;
-    }
+    .badge-file { font-size: 12px; color: var(--text-muted); }
+    .profile-link { color: var(--primary); text-decoration: none; font-weight: 600; }
     .profile-link:hover { text-decoration: underline; }
-    .empty-state {
-      text-align: center;
-      padding: 44px 20px;
-      color: var(--text-muted);
-    }
+    .empty-state { text-align: center; padding: 44px 20px; color: var(--text-muted); }
 
     /* Pagination */
     .pagination-bar {
@@ -432,17 +329,8 @@
       font-size: 12px;
       color: var(--text-muted);
     }
-    .pagination-btns {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .page-indicator {
-      font-weight: 600;
-      color: var(--text);
-      padding: 0 6px;
-      font-variant-numeric: tabular-nums;
-    }
+    .pagination-btns { display: flex; align-items: center; gap: 6px; }
+    .page-indicator { font-weight: 600; color: var(--text); padding: 0 6px; font-variant-numeric: tabular-nums; }
 
     /* Modal */
     .modal-backdrop {
@@ -476,12 +364,7 @@
       font-family: Consolas, Monaco, monospace;
       font-size: 12px;
     }
-    .modal-footer {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      margin-top: 18px;
-    }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 
     #folderInput { display: none; }
 
@@ -514,7 +397,7 @@
         <div class="brand-icon">D</div>
         <div>
           <h1>Branch Data Dashboard</h1>
-          <p>Shared Drive <span class="code-inline">data/</span> — Fast viewer for 24 branch folders</p>
+          <p>Shared Drive <span class="code-inline">data/</span> — Fast cached viewer for 24 branch folders</p>
         </div>
       </div>
 
@@ -523,6 +406,9 @@
           <span class="status-dot"></span>
           Sample Preview
         </span>
+        <button class="btn" id="btnRefreshDrive" style="display:none;" title="Force reload latest data from Google Drive">
+          🔄 Refresh
+        </button>
         <button class="btn" id="btnLoadFolder" title="Select your downloaded or synced Google Drive 'data' folder">
           📂 Load Local Folder
         </button>
@@ -650,14 +536,13 @@
     <div class="modal">
       <h3>☁️ Connect Live Google Drive <span class="code-inline">data</span> Folder</h3>
       <p>
-        Paste your deployed <strong>Google Apps Script Web App URL</strong> (from <span class="code-inline">google-apps-script.gs</span>). Branches load on demand and are cached in memory for smooth switching.
+        Paste your deployed <strong>Google Apps Script Web App URL</strong> (from <span class="code-inline">google-apps-script.gs</span>). Data is cached both on Google's server (chunked cache) and in your browser (IndexedDB) for instant reloads.
       </p>
 
       <ol class="step-list">
-        <li>Open <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> and click <strong>New Project</strong>.</li>
-        <li>Paste the code from <span class="code-inline">google-apps-script.gs</span> (set to folder ID <span class="code-inline">1TB_bgCFnsLNB5LwVEMSMh6LRacuT7f2c</span>).</li>
-        <li>If any branch has <span class="code-inline">.xlsx</span> files, click <strong>Services (+)</strong> → add <strong>Drive API (v3)</strong>.</li>
-        <li>Click <strong>Deploy → New deployment → Web app</strong> (<em>Execute as: Me</em>, <em>Who has access: Anyone</em>) and paste the URL below.</li>
+        <li>Open <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> and paste <span class="code-inline">google-apps-script.gs</span>.</li>
+        <li>Click <strong>Deploy → New deployment (or Manage deployments → New version) → Web app</strong> (<em>Execute as: Me</em>, <em>Who has access: Anyone</em>).</li>
+        <li><em>Optional for instant ALL-branch load (~0.5s):</em> In Apps Script, open <strong>Triggers → Add Trigger</strong> → choose <span class="code-inline">rebuildAllBranchesSnapshot</span> every 10–15 minutes.</li>
       </ol>
 
       <div class="control-group">
@@ -680,8 +565,9 @@
   <script>
     // =========================================================================
     // CONFIGURATION
+    // Paste your deployed Google Apps Script Web App URL here before hosting on Vercel
     // =========================================================================
-    const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzvhZd_d8fyl-aBxN0SiCnZ03WcH3s-Kz6e5nKw_w3_SWogT6cBDTQ7x5JyFPE_muo/exec";
+    const DEFAULT_APPS_SCRIPT_URL = "";
 
     const KNOWN_BRANCHES = [
       "BAN", "BAT", "CHA", "CHH", "KAM", "KAN", "KOH", "KRA",
@@ -714,10 +600,62 @@
     ];
 
     // =========================================================================
+    // BROWSER INDEXEDDB CACHE (Instant 0ms reloads, supports 50MB+)
+    // =========================================================================
+    const idb = {
+      dbPromise: null,
+      open() {
+        if (this.dbPromise) return this.dbPromise;
+        this.dbPromise = new Promise(resolve => {
+          if (!window.indexedDB) return resolve(null);
+          const req = indexedDB.open("BranchDashboardCacheV2", 1);
+          req.onupgradeneeded = e => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains("cache")) db.createObjectStore("cache");
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        });
+        return this.dbPromise;
+      },
+      async get(key) {
+        const db = await this.open();
+        if (!db) return null;
+        return new Promise(resolve => {
+          const tx = db.transaction("cache", "readonly");
+          const req = tx.objectStore("cache").get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      },
+      async set(key, value) {
+        const db = await this.open();
+        if (!db) return;
+        return new Promise(resolve => {
+          const tx = db.transaction("cache", "readwrite");
+          tx.objectStore("cache").put(value, key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      },
+      async clear() {
+        const db = await this.open();
+        if (!db) return;
+        return new Promise(resolve => {
+          const tx = db.transaction("cache", "readwrite");
+          tx.objectStore("cache").clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      }
+    };
+
+    // =========================================================================
     // STATE
     // =========================================================================
     let activeDriveUrl = "";
-    const driveBranchCache = new Map(); // branch -> rows[]
+    const branchIdMap = new Map();       // branchName -> Google Drive folderId
+    const driveBranchCache = new Map();  // branchName -> rows[]
     let allBranches = [...KNOWN_BRANCHES];
     let allRows = [];
     let filteredRows = [];
@@ -743,6 +681,7 @@
     const tableBody = document.getElementById("tableBody");
     const tableTitle = document.getElementById("tableTitle");
     const sourceStatus = document.getElementById("sourceStatus");
+    const btnRefreshDrive = document.getElementById("btnRefreshDrive");
     const loadingBanner = document.getElementById("loadingBanner");
     const loadingText = document.getElementById("loadingText");
     const folderInput = document.getElementById("folderInput");
@@ -823,7 +762,43 @@
       return num;
     }
 
-    // Fast native RFC-4180 CSV parser (10x faster than SheetJS for .csv files)
+    // Expand compact Apps Script format ({ headers, data }) into row objects
+    function unpackApiResponse(payload) {
+      if (payload && payload.format === "compact" && Array.isArray(payload.headers) && Array.isArray(payload.data)) {
+        const headers = payload.headers;
+        const data = payload.data;
+        const rows = new Array(data.length);
+        for (let i = 0; i < data.length; i++) {
+          const arr = data[i];
+          const obj = {};
+          for (let c = 0; c < headers.length; c++) {
+            obj[headers[c]] = arr[c] ?? "";
+          }
+          rows[i] = obj;
+        }
+        return rows;
+      }
+      if (Array.isArray(payload)) return payload;
+      return Array.isArray(payload && payload.rows) ? payload.rows : [];
+    }
+
+    function registerBranchMetadata(branchesList) {
+      if (!Array.isArray(branchesList) || !branchesList.length) return;
+      const names = [];
+      for (const item of branchesList) {
+        if (typeof item === "string") {
+          names.push(item);
+        } else if (item && item.name) {
+          names.push(item.name);
+          if (item.id) branchIdMap.set(item.name, item.id);
+        }
+      }
+      if (names.length) {
+        allBranches = Array.from(new Set(names)).sort((a, b) => a.localeCompare(b));
+      }
+    }
+
+    // Fast native RFC-4180 CSV parser
     function parseCsvFast(text) {
       const clean = text.charCodeAt(0) === 0xFEFF ? text.slice(1) : text;
       const rows = [];
@@ -835,38 +810,28 @@
         const c = clean[i];
         if (inQuotes) {
           if (c === '"') {
-            if (clean[i + 1] === '"') {
-              field += '"';
-              i++;
-            } else {
-              inQuotes = false;
-            }
+            if (clean[i + 1] === '"') { field += '"'; i++; }
+            else inQuotes = false;
           } else {
             field += c;
           }
         } else if (c === '"') {
           inQuotes = true;
         } else if (c === ",") {
-          row.push(field);
-          field = "";
+          row.push(field); field = "";
         } else if (c === "\r" || c === "\n") {
           if (c === "\r" && clean[i + 1] === "\n") i++;
-          row.push(field);
-          field = "";
+          row.push(field); field = "";
           if (row.length > 1 || row[0] !== "") rows.push(row);
           row = [];
         } else {
           field += c;
         }
       }
-      if (field !== "" || row.length > 0) {
-        row.push(field);
-        rows.push(row);
-      }
+      if (field !== "" || row.length > 0) { row.push(field); rows.push(row); }
       return rows;
     }
 
-    // Pre-index each row once for O(1) search & date filtering
     function prepareRows(rows) {
       const colSet = new Set(["Branch", "Folder", "Date"]);
       for (let i = 0; i < rows.length; i++) {
@@ -898,7 +863,10 @@
       allRows = rows || [];
       columns = prepareRows(allRows);
 
-      const branchSet = new Set(branchesFromSource && branchesFromSource.length ? branchesFromSource : KNOWN_BRANCHES);
+      if (branchesFromSource && branchesFromSource.length) {
+        registerBranchMetadata(branchesFromSource);
+      }
+      const branchSet = new Set(allBranches);
       for (let i = 0; i < allRows.length; i++) {
         if (allRows[i].Branch) branchSet.add(allRows[i].Branch);
       }
@@ -911,39 +879,62 @@
 
       sourceStatus.innerHTML = `<span class="status-dot"></span> ${escapeHtml(statusLabel)}`;
       sourceStatus.classList.toggle("live", Boolean(isLive));
+      btnRefreshDrive.style.display = activeDriveUrl ? "inline-flex" : "none";
 
       buildBranchTagBar();
       renderSubfolderOptions();
       applyFiltersAndRender(true);
     }
 
-    // Connect Google Drive: fast branch-index first, then lazy-load branch on click (cached!)
-    async function connectGoogleDrive(url) {
+    // Connect Google Drive with IndexedDB instant cache + direct folderId lookup
+    async function connectGoogleDrive(url, forceRefresh = false) {
       if (!url) return;
       activeDriveUrl = url;
-      driveBranchCache.clear();
       localStorage.setItem("branchDashboardDriveUrl", url);
-      showLoading("⏳ Connecting to Google Drive folder...");
+      btnRefreshDrive.style.display = "inline-flex";
 
+      if (forceRefresh) {
+        driveBranchCache.clear();
+        await idb.clear();
+      }
+
+      // 1. Check browser IndexedDB cache for instant 0ms startup
+      const metaCacheKey = `meta::${url}`;
+      if (!forceRefresh) {
+        const cachedMeta = await idb.get(metaCacheKey);
+        if (cachedMeta && Array.isArray(cachedMeta.branches)) {
+          registerBranchMetadata(cachedMeta.branches);
+          const startBranch = cachedMeta.hasSnapshot ? "ALL" : (allBranches[0] || "ALL");
+          const cachedData = await idb.get(`branch::${url}::${startBranch}`);
+          if (cachedData) {
+            const rows = unpackApiResponse(cachedData);
+            driveBranchCache.set(startBranch, rows);
+            selectedBranch = startBranch;
+            setDataset(rows, allBranches, `Drive Cached · ${startBranch} (${rows.length.toLocaleString()} rows)`, true, true);
+            return;
+          }
+        }
+      }
+
+      showLoading("⏳ Connecting to Google Drive folder...");
       try {
-        // Fast metadata check for branch list
         const sep = url.includes("?") ? "&" : "?";
-        const res = await fetch(`${url}${sep}action=branches`);
+        const refreshParam = forceRefresh ? "&refresh=1" : "";
+        const res = await fetch(`${url}${sep}action=branches${refreshParam}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (data.error) throw new Error(data.error);
 
-        if (Array.isArray(data.branches) && !Array.isArray(data.rows)) {
-          allBranches = data.branches.length ? data.branches : [...KNOWN_BRANCHES];
-          allRows = [];
-          selectedBranch = allBranches[0] || "ALL";
+        if (Array.isArray(data.branches) && !Array.isArray(data.rows) && !Array.isArray(data.data)) {
+          registerBranchMetadata(data.branches);
+          await idb.set(metaCacheKey, { branches: data.branches, hasSnapshot: Boolean(data.hasSnapshot) });
+          selectedBranch = data.hasSnapshot ? "ALL" : (allBranches[0] || "ALL");
           buildBranchTagBar();
-          await fetchSingleDriveBranch(selectedBranch);
+          await fetchDriveBranch(selectedBranch, forceRefresh);
         } else {
-          // Compatibility with single-payload deployments
-          const rows = Array.isArray(data) ? data : (data.rows || []);
-          const branches = Array.isArray(data.branches) ? data.branches : KNOWN_BRANCHES;
-          setDataset(rows, branches, `Google Drive Live (${rows.length.toLocaleString()} rows)`, true, false);
+          // Fallback for older deployments
+          const rows = unpackApiResponse(data);
+          setDataset(rows, data.branches || KNOWN_BRANCHES, `Drive Live (${rows.length.toLocaleString()} rows)`, true, false);
         }
       } catch (err) {
         alert("Could not load from Google Drive URL:\n" + err.message);
@@ -952,30 +943,51 @@
       }
     }
 
-    async function fetchSingleDriveBranch(branch) {
+    async function fetchDriveBranch(branch, forceRefresh = false) {
       if (!activeDriveUrl) return;
-      if (driveBranchCache.has(branch)) {
+
+      // 1. In-memory cache (0ms)
+      if (!forceRefresh && driveBranchCache.has(branch)) {
         const cached = driveBranchCache.get(branch);
         setDataset(cached, allBranches, `Drive Live · ${branch} (${cached.length.toLocaleString()} rows)`, true, true);
         return;
       }
 
+      // 2. IndexedDB persistent cache (instant across page refreshes)
+      const cacheKey = `branch::${activeDriveUrl}::${branch}`;
+      if (!forceRefresh) {
+        const idbHit = await idb.get(cacheKey);
+        if (idbHit) {
+          const rows = unpackApiResponse(idbHit);
+          driveBranchCache.set(branch, rows);
+          setDataset(rows, allBranches, `Drive Cached · ${branch} (${rows.length.toLocaleString()} rows)`, true, true);
+          return;
+        }
+      }
+
+      // 3. Fetch from Google Apps Script (using direct folderId when available!)
       showLoading(
         branch === "ALL"
-          ? "⏳ Loading ALL 24 branches from Google Drive (cached after first load)..."
+          ? "⏳ Loading ALL 24 branches from Google Drive..."
           : `⏳ Loading branch ${branch} from Google Drive...`
       );
       try {
         const sep = activeDriveUrl.includes("?") ? "&" : "?";
-        const res = await fetch(`${activeDriveUrl}${sep}branch=${encodeURIComponent(branch)}`);
+        const fId = branchIdMap.get(branch);
+        let reqUrl = `${activeDriveUrl}${sep}branch=${encodeURIComponent(branch)}`;
+        if (fId) reqUrl += `&folderId=${encodeURIComponent(fId)}`;
+        if (forceRefresh) reqUrl += `&refresh=1`;
+
+        const res = await fetch(reqUrl);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        if (data.error) throw new Error(data.error);
-        const rows = Array.isArray(data.rows) ? data.rows : [];
+        const payload = await res.json();
+        if (payload.error) throw new Error(payload.error);
+
+        if (Array.isArray(payload.branches)) registerBranchMetadata(payload.branches);
+        const rows = unpackApiResponse(payload);
         driveBranchCache.set(branch, rows);
-        if (Array.isArray(data.branches) && data.branches.length) {
-          allBranches = data.branches;
-        }
+        await idb.set(cacheKey, payload);
+
         setDataset(rows, allBranches, `Drive Live · ${branch} (${rows.length.toLocaleString()} rows)`, true, true);
       } catch (err) {
         alert(`Failed to load branch ${branch}:\n` + err.message);
@@ -984,7 +996,6 @@
       }
     }
 
-    // Smooth non-blocking Local Folder Loader (fast native CSV + SheetJS for Excel)
     async function loadFromLocalFolder(fileList) {
       const files = Array.from(fileList).filter(f => /\.(csv|xlsx|xls)$/i.test(f.name) && !f.name.startsWith("~$"));
       if (files.length === 0) {
@@ -994,6 +1005,7 @@
 
       activeDriveUrl = "";
       driveBranchCache.clear();
+      btnRefreshDrive.style.display = "none";
       const collected = [];
       const foundBranches = new Set(KNOWN_BRANCHES);
 
@@ -1001,7 +1013,6 @@
         const file = files[idx];
         if (idx % 4 === 0) {
           showLoading(`⏳ Reading files (${idx + 1} / ${files.length})...`);
-          // Yield to browser so UI stays responsive
           await new Promise(r => setTimeout(r, 0));
         }
 
@@ -1015,12 +1026,8 @@
             branchName = parts[1];
             subfolderName = parts.slice(2, parts.length - 1).join("/");
           } else if (parts.length === 3) {
-            if (parts[0].toLowerCase() === "data") {
-              branchName = parts[1];
-            } else {
-              branchName = parts[0];
-              subfolderName = parts[1];
-            }
+            if (parts[0].toLowerCase() === "data") branchName = parts[1];
+            else { branchName = parts[0]; subfolderName = parts[1]; }
           } else if (parts.length === 2) {
             branchName = parts[0];
           }
@@ -1046,8 +1053,7 @@
           } else if (window.XLSX) {
             const buf = await file.arrayBuffer();
             const wb = XLSX.read(buf, { type: "array", codepage: 65001 });
-            const firstSheet = wb.Sheets[wb.SheetNames[0]];
-            const json = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+            const json = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
             for (let r = 0; r < json.length; r++) {
               collected.push({ Branch: branchName, Folder: subfolderName, Date: extractedDate, ...json[r], File: file.name });
             }
@@ -1072,9 +1078,10 @@
         counts.set(b, (counts.get(b) || 0) + 1);
       }
 
+      const hasAll = !activeDriveUrl || driveBranchCache.has("ALL");
       const parts = [
         `<button class="branch-tag ${selectedBranch === "ALL" ? "active" : ""}" data-branch="ALL">
-          ALL <span class="tag-count">${activeDriveUrl && !driveBranchCache.has("ALL") ? "Load" : allRows.length.toLocaleString()}</span>
+          ALL <span class="tag-count">${hasAll ? allRows.length.toLocaleString() : "Load"}</span>
         </button>`
       ];
 
@@ -1084,7 +1091,7 @@
         const emptyCls = !activeDriveUrl && count === 0 ? "empty-branch" : "";
         const badgeText = activeDriveUrl && !driveBranchCache.has(branch) && !driveBranchCache.has("ALL")
           ? "·"
-          : count.toLocaleString();
+          : (driveBranchCache.has(branch) ? driveBranchCache.get(branch).length.toLocaleString() : count.toLocaleString());
         parts.push(
           `<button class="branch-tag ${active} ${emptyCls}" data-branch="${escapeHtml(branch)}">
             ${escapeHtml(branch)} <span class="tag-count">${badgeText}</span>
@@ -1097,8 +1104,7 @@
     }
 
     function updateActiveBranchPill() {
-      const pills = branchTagBar.querySelectorAll(".branch-tag");
-      pills.forEach(btn => {
+      branchTagBar.querySelectorAll(".branch-tag").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.branch === selectedBranch);
       });
     }
@@ -1141,7 +1147,6 @@
       if (sortCol) {
         const col = sortCol;
         const dir = sortAsc ? 1 : -1;
-        // Schwartzian transform: parse sort key once per row
         const keyed = out.map(r => {
           const raw = r[col] ?? "";
           const num = parseCompactNumber(raw);
@@ -1158,7 +1163,6 @@
 
       if (resetPage) currentPage = 1;
 
-      // Update Stats
       document.getElementById("statRows").textContent = filteredRows.length.toLocaleString();
       document.getElementById("statTotalRows").textContent = `of ${allRows.length.toLocaleString()} loaded rows`;
       document.getElementById("statSelectedBranch").textContent =
@@ -1225,7 +1229,6 @@
         return;
       }
 
-      // Render ONLY the visible slice (e.g. 100 rows) — keeps DOM tiny & 60fps!
       const rowsHtml = new Array(end - start);
       for (let i = start; i < end; i++) {
         const row = filteredRows[i];
@@ -1257,26 +1260,17 @@
       const today = new Date();
       const fmt = d => d.toISOString().slice(0, 10);
 
-      if (range === "all") {
-        dateFromEl.value = "";
-        dateToEl.value = "";
-      } else if (range === "today") {
-        dateFromEl.value = fmt(today);
-        dateToEl.value = fmt(today);
-      } else if (range === "7d") {
-        const past = new Date(today);
-        past.setDate(today.getDate() - 6);
-        dateFromEl.value = fmt(past);
-        dateToEl.value = fmt(today);
+      if (range === "all") { dateFromEl.value = ""; dateToEl.value = ""; }
+      else if (range === "today") { dateFromEl.value = fmt(today); dateToEl.value = fmt(today); }
+      else if (range === "7d") {
+        const past = new Date(today); past.setDate(today.getDate() - 6);
+        dateFromEl.value = fmt(past); dateToEl.value = fmt(today);
       } else if (range === "30d") {
-        const past = new Date(today);
-        past.setDate(today.getDate() - 29);
-        dateFromEl.value = fmt(past);
-        dateToEl.value = fmt(today);
+        const past = new Date(today); past.setDate(today.getDate() - 29);
+        dateFromEl.value = fmt(past); dateToEl.value = fmt(today);
       } else if (range === "month") {
         const first = new Date(today.getFullYear(), today.getMonth(), 1);
-        dateFromEl.value = fmt(first);
-        dateToEl.value = fmt(today);
+        dateFromEl.value = fmt(first); dateToEl.value = fmt(today);
       }
 
       document.querySelectorAll(".quick-btn").forEach(b => {
@@ -1314,11 +1308,16 @@
       updateActiveBranchPill();
 
       if (activeDriveUrl && !driveBranchCache.has("ALL")) {
-        await fetchSingleDriveBranch(selectedBranch);
+        await fetchDriveBranch(selectedBranch, false);
       } else {
         renderSubfolderOptions();
         applyFiltersAndRender(true);
       }
+    });
+
+    btnRefreshDrive.addEventListener("click", async () => {
+      if (!activeDriveUrl) return;
+      await fetchDriveBranch(selectedBranch, true);
     });
 
     tableHead.addEventListener("click", e => {
@@ -1348,7 +1347,6 @@
       applyFiltersAndRender(true);
     });
 
-    // Debounced search (150ms) so typing stays completely smooth
     searchInputEl.addEventListener("input", debounce(() => applyFiltersAndRender(true), 150));
 
     pageSizeSelect.addEventListener("change", () => {
@@ -1390,7 +1388,7 @@
       const url = driveApiUrlEl.value.trim();
       if (!url) return alert("Please enter your Google Apps Script Web App URL.");
       driveModal.classList.remove("open");
-      connectGoogleDrive(url);
+      connectGoogleDrive(url, true);
     });
 
     // =========================================================================
@@ -1398,7 +1396,7 @@
     // =========================================================================
     const savedUrl = DEFAULT_APPS_SCRIPT_URL || localStorage.getItem("branchDashboardDriveUrl");
     if (savedUrl) {
-      connectGoogleDrive(savedUrl);
+      connectGoogleDrive(savedUrl, false);
     } else {
       setDataset(SAMPLE_ROWS, KNOWN_BRANCHES, "Sample Preview (BAN)", false, false);
     }
