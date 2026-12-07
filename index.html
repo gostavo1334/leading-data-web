@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Branch Data Dashboard — Google Drive Folder Viewer</title>
+  <title>Branch Data Dashboard — Project Data Viewer</title>
+  <!-- Pre-built bundle of all CSV/Excel files in ./data/ (instant load, works offline & online) -->
+  <script src="./data-bundle.js"></script>
   <!-- SheetJS loaded lazily only if .xlsx/.xls files are imported locally -->
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
@@ -397,7 +399,7 @@
         <div class="brand-icon">D</div>
         <div>
           <h1>Branch Data Dashboard</h1>
-          <p>Shared Drive <span class="code-inline">data/</span> — Fast cached viewer for 24 branch folders</p>
+          <p>Project <span class="code-inline">data/</span> folder — Instant viewer for 24 branch folders (CSV &amp; Excel)</p>
         </div>
       </div>
 
@@ -409,10 +411,10 @@
         <button class="btn" id="btnRefreshDrive" style="display:none;" title="Force reload latest data from Google Drive">
           🔄 Refresh
         </button>
-        <button class="btn" id="btnLoadFolder" title="Select your downloaded or synced Google Drive 'data' folder">
+        <button class="btn btn-primary" id="btnLoadFolder" title="Select another local 'data' folder with CSV/Excel files">
           📂 Load Local Folder
         </button>
-        <button class="btn btn-primary" id="btnConnectDrive">
+        <button class="btn" id="btnConnectDrive">
           ☁️ Connect Google Drive
         </button>
       </div>
@@ -562,6 +564,7 @@
     </div>
   </div>
 
+  <script src="./data-bundle.js"></script>
   <script>
     // =========================================================================
     // CONFIGURATION
@@ -660,6 +663,7 @@
     let allRows = [];
     let filteredRows = [];
     let columns = [];
+    let visibleColumns = [];
     let selectedBranch = "ALL";
     let selectedSubfolder = "ALL";
     let sortCol = null;
@@ -725,10 +729,10 @@
       const iso = String(fileName || "").match(/(\d{4})-(\d{2})-(\d{2})/);
       if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
 
-      const dmy = String(subfolderName || "").match(/\b(\d{2})[-_\/](\d{2})[-_\/](\d{2,4})\b/);
+      const dmy = String(subfolderName || "").match(/\b(\d{1,2})[-_\/\s](\d{1,2})[-_\/\s](\d{2,4})\b/);
       if (dmy) {
         const yyyy = dmy[3].length === 2 ? `20${dmy[3]}` : dmy[3];
-        return `${yyyy}-${dmy[2]}-${dmy[1]}`;
+        return `${yyyy}-${dmy[2].padStart(2, "0")}-${dmy[1].padStart(2, "0")}`;
       }
       return fallbackDate ? normalizeDate(fallbackDate) : "";
     }
@@ -1182,16 +1186,30 @@
           ? `All Branches Data (${filteredRows.length.toLocaleString()})`
           : `Branch ${selectedBranch} — Data (${filteredRows.length.toLocaleString()})`;
 
+      // Only show columns that have at least one non-empty value in the current filtered set
+      if (filteredRows.length === 0) {
+        visibleColumns = columns;
+      } else {
+        visibleColumns = columns.filter(col => {
+          if (col === "Branch" || col === "Folder" || col === "Date" || col === "File") return true;
+          for (let i = 0; i < filteredRows.length; i++) {
+            const v = filteredRows[i][col];
+            if (v !== null && v !== undefined && v !== "") return true;
+          }
+          return false;
+        });
+      }
+
       renderTableHeader();
       renderCurrentPage();
     }
 
     function renderTableHeader() {
-      const key = columns.join("|") + "::" + (sortCol || "") + "::" + sortAsc;
+      const key = visibleColumns.join("|") + "::" + (sortCol || "") + "::" + sortAsc;
       if (key === headerRenderedKey) return;
       headerRenderedKey = key;
 
-      tableHead.innerHTML = `<tr>${columns
+      tableHead.innerHTML = `<tr>${visibleColumns
         .map(col => {
           const arrow = sortCol === col ? (sortAsc ? " ▲" : " ▼") : "";
           return `<th data-col="${escapeHtml(col)}">${escapeHtml(col)}${arrow}</th>`;
@@ -1221,7 +1239,7 @@
       if (total === 0) {
         tableBody.innerHTML = `
           <tr>
-            <td colspan="${Math.max(1, columns.length)}" class="empty-state">
+            <td colspan="${Math.max(1, visibleColumns.length)}" class="empty-state">
               No records found for this branch / date filter.
             </td>
           </tr>
@@ -1233,8 +1251,8 @@
       for (let i = start; i < end; i++) {
         const row = filteredRows[i];
         let cells = "";
-        for (let c = 0; c < columns.length; c++) {
-          const col = columns[c];
+        for (let c = 0; c < visibleColumns.length; c++) {
+          const col = visibleColumns[c];
           const str = String(row[col] ?? "");
           if (col === "Branch") {
             cells += `<td><span class="badge-branch">${escapeHtml(str)}</span></td>`;
@@ -1243,7 +1261,8 @@
           } else if (col === "File") {
             cells += `<td title="${escapeHtml(str)}"><span class="badge-file">${escapeHtml(str)}</span></td>`;
           } else if (str.startsWith("http://") || str.startsWith("https://")) {
-            cells += `<td><a class="profile-link" href="${escapeHtml(str.trim())}" target="_blank" rel="noopener">Open Link ↗</a></td>`;
+            const label = col === "ProfileURL" ? "Open Profile ↗" : (col === "AvatarURL" ? "View Avatar ↗" : "Open Link ↗");
+            cells += `<td><a class="profile-link" href="${escapeHtml(str.trim())}" target="_blank" rel="noopener">${label}</a></td>`;
           } else {
             cells += `<td title="${escapeHtml(str)}">${escapeHtml(str)}</td>`;
           }
@@ -1281,10 +1300,11 @@
 
     function exportFilteredCsv() {
       if (!filteredRows.length) return alert("No rows to export.");
-      const lines = [columns.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")];
+      const exportCols = visibleColumns.length ? visibleColumns : columns;
+      const lines = [exportCols.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")];
       for (let i = 0; i < filteredRows.length; i++) {
         const r = filteredRows[i];
-        lines.push(columns.map(c => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(","));
+        lines.push(exportCols.map(c => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(","));
       }
       const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
@@ -1394,11 +1414,19 @@
     // =========================================================================
     // INIT
     // =========================================================================
-    const savedUrl = DEFAULT_APPS_SCRIPT_URL || localStorage.getItem("branchDashboardDriveUrl");
-    if (savedUrl) {
-      connectGoogleDrive(savedUrl, false);
+    const preloadedBundle = window.PRELOADED_BRANCH_DATA || window.LOCAL_BRANCH_DATA;
+    if (preloadedBundle && Array.isArray(preloadedBundle.data)) {
+      const rows = unpackApiResponse(preloadedBundle);
+      const fileCount = preloadedBundle.fileCount || 0;
+      const label = `Project Data (${fileCount} files · ${rows.length.toLocaleString()} rows)`;
+      setDataset(rows, preloadedBundle.branches || KNOWN_BRANCHES, label, true, false);
     } else {
-      setDataset(SAMPLE_ROWS, KNOWN_BRANCHES, "Sample Preview (BAN)", false, false);
+      const savedUrl = DEFAULT_APPS_SCRIPT_URL || localStorage.getItem("branchDashboardDriveUrl");
+      if (savedUrl) {
+        connectGoogleDrive(savedUrl, false);
+      } else {
+        setDataset(SAMPLE_ROWS, KNOWN_BRANCHES, "Sample Preview (BAN)", false, false);
+      }
     }
   </script>
 </body>
