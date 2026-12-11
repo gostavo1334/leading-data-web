@@ -314,6 +314,30 @@
       color: #475569;
     }
     .badge-file { font-size: 12px; color: var(--text-muted); }
+    .phone-cell { max-width: none !important; overflow: visible !important; }
+    .phone-list { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 6px; }
+    .phone-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 1px solid #fecaca;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .phone-pill:hover { background: #b91c1c; }
+    .phone-pill:active { transform: scale(0.97); }
+    .phone-pill.copied { background: var(--success); border-color: var(--success); }
+    .phone-pill svg { width: 13px; height: 13px; flex-shrink: 0; }
+    .phone-empty { color: var(--text-muted); font-weight: 500; }
     .profile-link { color: var(--primary); text-decoration: none; font-weight: 600; }
     .profile-link:hover { text-decoration: underline; }
     .empty-state { text-align: center; padding: 44px 20px; color: var(--text-muted); }
@@ -835,12 +859,40 @@
       return rows;
     }
 
+    const PHONE_CANDIDATE_RE = /(?<!\d)(?:\+?855[\s.\-]*(?:\(0\)[\s.\-]*|0[\s.\-]*)?|0)[1-9](?:(?:[.\-]| {1,2})?\d){7,10}(?!\d)/g;
+
+    function extractPhoneNumbers(bio) {
+      if (!bio) return [];
+      const text = String(bio);
+      const found = [];
+      const seen = new Set();
+      PHONE_CANDIDATE_RE.lastIndex = 0;
+      let match;
+      while ((match = PHONE_CANDIDATE_RE.exec(text)) !== null) {
+        let digits = match[0].replace(/\D/g, "");
+        if (digits.startsWith("855")) {
+          const rest = digits.slice(3);
+          digits = rest.startsWith("0") ? rest : "0" + rest;
+        }
+        if ((digits.length === 9 || digits.length === 10) && digits[0] === "0" && digits[1] !== "0") {
+          if (!seen.has(digits)) {
+            seen.add(digits);
+            found.push(digits);
+          }
+        }
+      }
+      return found;
+    }
+
     function prepareRows(rows) {
       const colSet = new Set(["Branch", "Folder", "Date"]);
       for (let i = 0; i < rows.length; i++) {
         const r = rows[i];
         r._isoDate = normalizeDate(r.Date) || extractDateFromMeta(r.File, r.Folder, "");
         if (!r.Date && r._isoDate) r.Date = r._isoDate;
+        const phones = extractPhoneNumbers(r.Bio);
+        r._phones = phones;
+        r.Phone = phones.join(" / ");
         let searchBuf = "";
         for (const k in r) {
           if (k[0] === "_") continue;
@@ -856,7 +908,16 @@
         colSet.delete("File");
         colSet.add("File");
       }
-      return Array.from(colSet);
+      const cols = Array.from(colSet);
+      // Place Phone column right before Bio for easy reading
+      const phoneIdx = cols.indexOf("Phone");
+      const bioIdx = cols.indexOf("Bio");
+      if (phoneIdx !== -1 && bioIdx !== -1 && phoneIdx !== bioIdx - 1) {
+        cols.splice(phoneIdx, 1);
+        const newBioIdx = cols.indexOf("Bio");
+        cols.splice(newBioIdx, 0, "Phone");
+      }
+      return cols;
     }
 
     // =========================================================================
@@ -1190,7 +1251,7 @@
         visibleColumns = columns;
       } else {
         visibleColumns = columns.filter(col => {
-          if (col === "Branch" || col === "Folder" || col === "Date" || col === "File") return true;
+          if (col === "Branch" || col === "Folder" || col === "Date" || col === "Phone" || col === "File") return true;
           for (let i = 0; i < filteredRows.length; i++) {
             const v = filteredRows[i][col];
             if (v !== null && v !== undefined && v !== "") return true;
@@ -1246,6 +1307,8 @@
         return;
       }
 
+      const COPY_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+
       const rowsHtml = new Array(end - start);
       for (let i = start; i < end; i++) {
         const row = filteredRows[i];
@@ -1257,6 +1320,16 @@
             cells += `<td><span class="badge-branch">${escapeHtml(str)}</span></td>`;
           } else if (col === "Folder") {
             cells += `<td><span class="badge-folder">${escapeHtml(str)}</span></td>`;
+          } else if (col === "Phone") {
+            const phones = row._phones && row._phones.length ? row._phones : [];
+            if (phones.length) {
+              const pills = phones
+                .map(p => `<button type="button" class="phone-pill" data-phone="${escapeHtml(p)}" title="Click to copy ${escapeHtml(p)}">${COPY_ICON_SVG}<span>${escapeHtml(p)}</span></button>`)
+                .join("");
+              cells += `<td class="phone-cell"><div class="phone-list">${pills}</div></td>`;
+            } else {
+              cells += `<td class="phone-cell"><span class="phone-empty">—</span></td>`;
+            }
           } else if (col === "File") {
             cells += `<td title="${escapeHtml(str)}"><span class="badge-file">${escapeHtml(str)}</span></td>`;
           } else if (str.startsWith("http://") || str.startsWith("https://")) {
@@ -1346,6 +1419,39 @@
       if (sortCol === col) sortAsc = !sortAsc;
       else { sortCol = col; sortAsc = true; }
       applyFiltersAndRender(true);
+    });
+
+    tableBody.addEventListener("click", async e => {
+      const btn = e.target.closest(".phone-pill");
+      if (!btn) return;
+      const phone = btn.dataset.phone || "";
+      if (!phone) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(phone);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = phone;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        const label = btn.querySelector("span");
+        if (label) {
+          btn.classList.add("copied");
+          label.textContent = "Copied!";
+          clearTimeout(btn._copyTimer);
+          btn._copyTimer = setTimeout(() => {
+            btn.classList.remove("copied");
+            label.textContent = phone;
+          }, 1200);
+        }
+      } catch (err) {
+        console.error("Failed to copy phone number:", err);
+      }
     });
 
     document.getElementById("quickDatesBar").addEventListener("click", e => {
