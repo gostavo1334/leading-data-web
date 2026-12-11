@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Branch Data Dashboard — Project Data Viewer</title>
-  <!-- Pre-built bundle of all CSV/Excel files in ./data/ (instant load, works offline & online) -->
-  <script src="./data-bundle.js"></script>
   <!-- SheetJS loaded lazily only if .xlsx/.xls files are imported locally -->
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
@@ -564,7 +562,8 @@
     </div>
   </div>
 
-  <script src="./data-bundle.js"></script>
+  <!-- Pre-built bundle of all CSV/Excel files in ./data/ (instant load, works offline & online) -->
+  <script src="./data-bundle.js?v=20261211"></script>
   <script>
     // =========================================================================
     // CONFIGURATION
