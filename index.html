@@ -267,7 +267,38 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       contain: layout style;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
     }
+    .table-wrap::-webkit-scrollbar { display: none; }
+
+    /* Sticky bottom horizontal slider (below pagination & pinned while scrolling) */
+    .table-sticky-slider {
+      position: sticky;
+      bottom: 0;
+      z-index: 15;
+      margin-top: 10px;
+      padding: 6px 0 4px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(4px);
+      border-top: 1px solid var(--border);
+      overflow-x: auto;
+      overflow-y: hidden;
+      display: none;
+    }
+    .table-sticky-slider.visible { display: block; }
+    .table-sticky-slider-inner { height: 1px; }
+    .table-sticky-slider::-webkit-scrollbar { height: 11px; }
+    .table-sticky-slider::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 999px;
+    }
+    .table-sticky-slider::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 999px;
+      border: 2px solid #f1f5f9;
+    }
+    .table-sticky-slider::-webkit-scrollbar-thumb:hover { background: #64748b; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
     thead th {
       background: var(--surface-subtle);
@@ -407,9 +438,197 @@
     }
     .loading-banner.show { display: flex; }
 
+    /* Mobile User Record Detail Cards (Mobile Only) */
+    .mobile-records-list { display: none; }
+    .mobile-record-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .mrc-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .mrc-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .mrc-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+    }
+    .mrc-avatar-fallback {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .mrc-identity { min-width: 0; flex: 1; }
+    .mrc-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .mrc-username {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      word-break: break-all;
+    }
+    .mrc-badges {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .mrc-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .mrc-metric-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .mrc-metric-chip span { color: var(--text-muted); font-weight: 500; }
+    .mrc-phone-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #fef2f2;
+      border: 1px solid #fee2e2;
+    }
+    .mrc-phone-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #b91c1c;
+      margin-right: 2px;
+    }
+    .mrc-details {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .mrc-field {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 12.5px;
+    }
+    .mrc-field-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .mrc-field-value {
+      color: var(--text);
+      line-height: 1.45;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+    .mrc-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .mrc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .mrc-profile-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .mrc-profile-btn:hover { background: #dbeafe; }
+
+    @media (max-width: 768px) {
+      .table-wrap,
+      .table-sticky-slider {
+        display: none !important;
+      }
+      .mobile-records-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .pagination-bar {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+      }
+      .pagination-btns {
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+    }
+
     @media (max-width: 640px) {
       .container { padding: 12px; }
       .header-inner { padding: 10px 14px; }
+      .card { padding: 14px; }
     }
   </style>
 </head>
@@ -535,12 +754,14 @@
         </div>
       </div>
 
-      <div class="table-wrap">
+      <div class="table-wrap" id="tableWrap">
         <table id="dataTable">
           <thead id="tableHead"></thead>
           <tbody id="tableBody"></tbody>
         </table>
       </div>
+
+      <div id="mobileRecordsList" class="mobile-records-list" aria-live="polite"></div>
 
       <div class="pagination-bar">
         <span id="paginationInfo">Showing 0–0 of 0</span>
@@ -551,6 +772,10 @@
           <button class="btn btn-sm" id="btnNextPage">Next ›</button>
           <button class="btn btn-sm" id="btnLastPage">Last »</button>
         </div>
+      </div>
+
+      <div id="tableStickySlider" class="table-sticky-slider" aria-label="Scroll table horizontally">
+        <div id="tableStickySliderInner" class="table-sticky-slider-inner"></div>
       </div>
     </section>
   </main>
@@ -704,8 +929,14 @@
     const subfolderFilterEl = document.getElementById("subfolderFilter");
     const searchInputEl = document.getElementById("searchInput");
     const pageSizeSelect = document.getElementById("pageSizeSelect");
+    const tableWrap = document.getElementById("tableWrap");
+    const dataTable = document.getElementById("dataTable");
     const tableHead = document.getElementById("tableHead");
     const tableBody = document.getElementById("tableBody");
+    const mobileRecordsList = document.getElementById("mobileRecordsList");
+    const tableStickySlider = document.getElementById("tableStickySlider");
+    const tableStickySliderInner = document.getElementById("tableStickySliderInner");
+    const mobileMediaQuery = window.matchMedia("(max-width: 768px)");
     const tableTitle = document.getElementById("tableTitle");
     const sourceStatus = document.getElementById("sourceStatus");
     const btnRefreshDrive = document.getElementById("btnRefreshDrive");
@@ -1277,6 +1508,112 @@
         .join("")}</tr>`;
     }
 
+    const COPY_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+    const MOBILE_STANDARD_COLS = new Set([
+      "Branch", "Folder", "Date", "Nickname", "Username", "Location",
+      "Followers", "Likes", "Phone", "Bio", "ProfileURL", "Profile URL", "AvatarURL", "File"
+    ]);
+
+    let isSyncingSlider = false;
+    function syncTableSlider() {
+      if (!tableWrap || !tableStickySlider || !tableStickySliderInner) return;
+      if (mobileMediaQuery.matches) {
+        tableStickySlider.classList.remove("visible");
+        return;
+      }
+      const tableWidth = dataTable.scrollWidth;
+      const wrapWidth = tableWrap.clientWidth;
+      if (tableWidth > wrapWidth + 2) {
+        tableStickySliderInner.style.width = tableWidth + "px";
+        tableStickySlider.classList.add("visible");
+        tableStickySlider.scrollLeft = tableWrap.scrollLeft;
+      } else {
+        tableStickySlider.classList.remove("visible");
+      }
+    }
+
+    function renderMobileRecordCard(row, indexNum) {
+      const nickname = String(row.Nickname || "").trim() || String(row.Username || "").trim() || `Record #${indexNum}`;
+      const username = String(row.Username || "").trim();
+      const branch = String(row.Branch || "").trim();
+      const folder = String(row.Folder || "").trim();
+      const date = String(row.Date || "").trim();
+      const followers = String(row.Followers || "").trim();
+      const likes = String(row.Likes || "").trim();
+      const location = String(row.Location || "").trim();
+      const bio = String(row.Bio || "").trim();
+      const file = String(row.File || "").trim();
+      const profileUrl = String(row.ProfileURL || row["Profile URL"] || "").trim();
+      const avatarUrl = String(row.AvatarURL || "").trim();
+      const phones = row._phones && row._phones.length ? row._phones : [];
+
+      const initial = escapeHtml((nickname.replace(/^@/, "")[0] || "#").toUpperCase());
+      const avatarHtml = avatarUrl && (avatarUrl.startsWith("http://") || avatarUrl.startsWith("https://"))
+        ? `<img class="mrc-avatar" src="${escapeHtml(avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;mrc-avatar-fallback&quot;>${initial}</div>'" />`
+        : `<div class="mrc-avatar-fallback">${initial}</div>`;
+
+      const metricsParts = [];
+      if (followers) metricsParts.push(`<span class="mrc-metric-chip"><span>Followers</span> ${escapeHtml(followers)}</span>`);
+      if (likes) metricsParts.push(`<span class="mrc-metric-chip"><span>Likes</span> ${escapeHtml(likes)}</span>`);
+      if (date) metricsParts.push(`<span class="mrc-metric-chip"><span>Date</span> ${escapeHtml(date)}</span>`);
+
+      const phoneHtml = phones.length
+        ? `<div class="mrc-phone-row"><span class="mrc-phone-label">Phone</span>${phones
+            .map(p => `<button type="button" class="phone-pill" data-phone="${escapeHtml(p)}" title="Tap to copy ${escapeHtml(p)}">${COPY_ICON_SVG}<span>${escapeHtml(p)}</span></button>`)
+            .join("")}</div>`
+        : "";
+
+      const detailFields = [];
+      if (location) {
+        detailFields.push(`<div class="mrc-field"><span class="mrc-field-label">Location</span><div class="mrc-field-value">${escapeHtml(location)}</div></div>`);
+      }
+      if (bio) {
+        detailFields.push(`<div class="mrc-field"><span class="mrc-field-label">Bio</span><div class="mrc-field-value">${escapeHtml(bio)}</div></div>`);
+      }
+      for (let c = 0; c < visibleColumns.length; c++) {
+        const col = visibleColumns[c];
+        if (MOBILE_STANDARD_COLS.has(col)) continue;
+        const val = String(row[col] ?? "").trim();
+        if (!val) continue;
+        const renderedVal = (val.startsWith("http://") || val.startsWith("https://"))
+          ? `<a class="profile-link" href="${escapeHtml(val)}" target="_blank" rel="noopener">Open Link ↗</a>`
+          : escapeHtml(val);
+        detailFields.push(`<div class="mrc-field"><span class="mrc-field-label">${escapeHtml(col)}</span><div class="mrc-field-value">${renderedVal}</div></div>`);
+      }
+
+      const profileBtnHtml = profileUrl && (profileUrl.startsWith("http://") || profileUrl.startsWith("https://"))
+        ? `<a class="mrc-profile-btn" href="${escapeHtml(profileUrl)}" target="_blank" rel="noopener">Open Profile ↗</a>`
+        : "";
+
+      return `
+        <article class="mobile-record-card">
+          <div class="mrc-header">
+            <div class="mrc-user">
+              ${avatarHtml}
+              <div class="mrc-identity">
+                <div class="mrc-name">${escapeHtml(nickname)}</div>
+                ${username && username !== nickname ? `<div class="mrc-username">${escapeHtml(username)}</div>` : ""}
+              </div>
+            </div>
+            <div class="mrc-badges">
+              ${branch ? `<span class="badge-branch">${escapeHtml(branch)}</span>` : ""}
+              ${folder && folder !== "-" ? `<span class="badge-folder">${escapeHtml(folder)}</span>` : ""}
+            </div>
+          </div>
+          ${metricsParts.length ? `<div class="mrc-metrics">${metricsParts.join("")}</div>` : ""}
+          ${phoneHtml}
+          ${detailFields.length ? `<div class="mrc-details">${detailFields.join("")}</div>` : ""}
+          <div class="mrc-footer">
+            <div class="mrc-meta">
+              <span>#${indexNum}</span>
+              ${file ? `<span class="badge-file" title="${escapeHtml(file)}">${escapeHtml(file)}</span>` : ""}
+            </div>
+            ${profileBtnHtml}
+          </div>
+        </article>
+      `;
+    }
+
     function renderCurrentPage() {
       const total = filteredRows.length;
       const totalPages = Math.max(1, Math.ceil(total / pageSize));
@@ -1296,6 +1633,8 @@
       btnNextPage.disabled = currentPage >= totalPages;
       btnLastPage.disabled = currentPage >= totalPages;
 
+      const isMobile = mobileMediaQuery.matches;
+
       if (total === 0) {
         tableBody.innerHTML = `
           <tr>
@@ -1304,10 +1643,20 @@
             </td>
           </tr>
         `;
+        mobileRecordsList.innerHTML = `<div class="empty-state">No records found for this branch / date filter.</div>`;
+        syncTableSlider();
         return;
       }
 
-      const COPY_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+      if (isMobile) {
+        const cardsHtml = new Array(end - start);
+        for (let i = start; i < end; i++) {
+          cardsHtml[i - start] = renderMobileRecordCard(filteredRows[i], i + 1);
+        }
+        mobileRecordsList.innerHTML = cardsHtml.join("");
+        syncTableSlider();
+        return;
+      }
 
       const rowsHtml = new Array(end - start);
       for (let i = start; i < end; i++) {
@@ -1342,6 +1691,7 @@
         rowsHtml[i - start] = `<tr>${cells}</tr>`;
       }
       tableBody.innerHTML = rowsHtml.join("");
+      requestAnimationFrame(syncTableSlider);
     }
 
     // =========================================================================
@@ -1421,7 +1771,28 @@
       applyFiltersAndRender(true);
     });
 
-    tableBody.addEventListener("click", async e => {
+    tableWrap.addEventListener("scroll", () => {
+      if (isSyncingSlider) return;
+      isSyncingSlider = true;
+      tableStickySlider.scrollLeft = tableWrap.scrollLeft;
+      isSyncingSlider = false;
+    }, { passive: true });
+
+    tableStickySlider.addEventListener("scroll", () => {
+      if (isSyncingSlider) return;
+      isSyncingSlider = true;
+      tableWrap.scrollLeft = tableStickySlider.scrollLeft;
+      isSyncingSlider = false;
+    }, { passive: true });
+
+    window.addEventListener("resize", debounce(syncTableSlider, 80));
+    if (mobileMediaQuery.addEventListener) {
+      mobileMediaQuery.addEventListener("change", () => renderCurrentPage());
+    } else if (mobileMediaQuery.addListener) {
+      mobileMediaQuery.addListener(() => renderCurrentPage());
+    }
+
+    document.addEventListener("click", async e => {
       const btn = e.target.closest(".phone-pill");
       if (!btn) return;
       const phone = btn.dataset.phone || "";
